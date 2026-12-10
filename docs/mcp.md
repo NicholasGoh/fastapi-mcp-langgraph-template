@@ -70,6 +70,39 @@ Simply plug in this MCP to enable LLM to:
 
 Check out the [demo video](#video-demo) at the top.
 
+### Floo
+
+Learn more [here](https://getfloo.com/docs/guides/mcp). Explore more in [Inspector](#inspector) by selecting the Streamable HTTP `Transport Type`, entering `https://api.getfloo.com/mcp` as the `URL`, and adding an `Authorization: Bearer <FLOO_KEY>` header.
+
+Floo is a remote MCP server, so there is no local container to build or run. Simply plug in this MCP to enable LLM to:
+
+- Build and deploy production web apps
+- Provision and query managed Postgres databases
+- Configure auth, scheduled jobs, file storage, and secrets/env
+- Read deployment logs and manage running apps
+
+Its 40 tools are served over Streamable HTTP at `https://api.getfloo.com/mcp`, authenticated with OAuth or a Floo API key sent as a bearer token. Note that this template's built-in client (`backend/api/core/mcps.py`) currently connects to local MCP servers over SSE, so connecting the LangGraph agent to Floo takes a Streamable HTTP client alongside it, for example with `langchain-mcp-adapters`:
+
+```python
+import os
+
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
+client = MultiServerMCPClient(
+    {
+        "floo": {
+            "transport": "streamable_http",
+            "url": "https://api.getfloo.com/mcp",
+            "headers": {"Authorization": f"Bearer {os.environ['FLOO_KEY']}"},
+        }
+    }
+)
+
+tools = await client.get_tools()
+```
+
+Set `FLOO_KEY` to your Floo API key in the environment (never commit it), then pass `tools` to your LangGraph agent the same way as the tools loaded from the local MCP servers.
+
 ## Custom MCP
 
 Should you require a custom MCP server, a template is provided [here](https://github.com/NicholasGoh/fastapi-mcp-langgraph-template/blob/main/backend/shared_mcp/tools.py) for you to reference in development.
